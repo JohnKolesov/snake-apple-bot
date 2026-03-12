@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐍 Змейка</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="score">
+                <span class="score-label">🍎 Счёт:</span>
+                <span id="score">0</span>
+                <span class="score-separator">/</span>
+                <span id="target">1000</span>
+            </div>
+            <div class="controls">
+                <button id="pauseBtn" class="control-btn">⏸️</button>
+                <button id="restartBtn" class="control-btn">🔄</button>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="mobile-controls">
+            <div class="dpad">
+                <button class="dpad-btn" data-direction="up">⬆️</button>
+                <div class="dpad-row">
+                    <button class="dpad-btn" data-direction="left">⬅️</button>
+                    <button class="dpad-btn" data-direction="down">⬇️</button>
+                    <button class="dpad-btn" data-direction="right">➡️</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="gameOver" class="modal hidden">
+            <div class="modal-content">
+                <h2>💀 Игра окончена!</h2>
+                <p>Твой счёт: <span id="finalScore">0</span> из 1000</p>
+                <button id="tryAgainBtn" class="action-btn">Попробовать снова</button>
+            </div>
+        </div>
+        
+        <div id="victory" class="modal hidden">
+            <div class="modal-content victory">
+                <h2>🎉 ПОБЕДА!</h2>
+                <p>Ты съел 1000 яблок!</p>
+                <p class="congrats">Ты настоящий мастер змейки! 🏆</p>
+                <button id="playAgainBtn" class="action-btn">Играть ещё раз</button>
+            </div>
+        </div>
+        
+        <div id="startScreen" class="modal">
+            <div class="modal-content">
+                <h1>🐍 Змейка</h1>
+                <p>Съешь <strong>1000 яблок</strong> для победы!</p>
+                <button id="startBtn" class="action-btn">Начать игру</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
