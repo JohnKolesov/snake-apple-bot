@@ -30,7 +30,8 @@ let apple = { x: 0, y: 0 };
 let score = 0;
 let gameLoop = null;
 let isPaused = false;
-let gameSpeed = 100;
+let gameSpeed = 150;
+let canChangeDirection = true;
 
 // Настройка размера канваса
 function resizeCanvas() {
@@ -54,7 +55,8 @@ function initGame() {
     nextDirection = { x: 1, y: 0 };
     score = 0;
     isPaused = false;
-    gameSpeed = 100;
+    gameSpeed = 150;
+    canChangeDirection = true;
     scoreEl.textContent = score;
     pauseBtn.textContent = '⏸️';
     spawnApple();
@@ -243,44 +245,45 @@ function draw() {
 // Обновление состояния игры
 function update() {
     if (isPaused) return;
-    
+
     direction = { ...nextDirection };
-    
+    canChangeDirection = true;
+
     const head = {
         x: snake[0].x + direction.x,
         y: snake[0].y + direction.y
     };
-    
+
     // Проверка столкновений со стенами
     if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
         gameOver();
         return;
     }
-    
+
     // Проверка столкновений с хвостом
     if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
         gameOver();
         return;
     }
-    
+
     snake.unshift(head);
-    
+
     // Проверка: съели ли яблоко
     if (head.x === apple.x && head.y === apple.y) {
         score++;
         scoreEl.textContent = score;
-        
+
         // Проверка победы
         if (score >= TARGET_SCORE) {
             victory();
             return;
         }
-        
+
         spawnApple();
-        
+
         // Ускорение игры каждые 100 яблок
-        if (score % 100 === 0 && gameSpeed > 50) {
-            gameSpeed -= 5;
+        if (score % 100 === 0 && gameSpeed > 80) {
+            gameSpeed -= 10;
             clearInterval(gameLoop);
             gameLoop = setInterval(gameStep, gameSpeed);
         }
@@ -345,12 +348,15 @@ function togglePause() {
 
 // Управление с клавиатуры
 function handleKeyPress(e) {
+    if (!canChangeDirection) return;
+    
     switch (e.key) {
         case 'ArrowUp':
         case 'w':
         case 'W':
             if (direction.y !== 1) {
                 nextDirection = { x: 0, y: -1 };
+                canChangeDirection = false;
             }
             break;
         case 'ArrowDown':
@@ -358,6 +364,7 @@ function handleKeyPress(e) {
         case 'S':
             if (direction.y !== -1) {
                 nextDirection = { x: 0, y: 1 };
+                canChangeDirection = false;
             }
             break;
         case 'ArrowLeft':
@@ -365,6 +372,7 @@ function handleKeyPress(e) {
         case 'A':
             if (direction.x !== 1) {
                 nextDirection = { x: -1, y: 0 };
+                canChangeDirection = false;
             }
             break;
         case 'ArrowRight':
@@ -372,6 +380,7 @@ function handleKeyPress(e) {
         case 'D':
             if (direction.x !== -1) {
                 nextDirection = { x: 1, y: 0 };
+                canChangeDirection = false;
             }
             break;
         case ' ':
@@ -427,26 +436,41 @@ playAgainBtn.addEventListener('click', () => {
 document.querySelectorAll('.dpad-btn').forEach(btn => {
     btn.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        const dir = btn.dataset.direction;
         
+        if (!canChangeDirection) return;
+        
+        const dir = btn.dataset.direction;
+
         switch (dir) {
             case 'up':
-                if (direction.y !== 1) nextDirection = { x: 0, y: -1 };
+                if (direction.y !== 1) {
+                    nextDirection = { x: 0, y: -1 };
+                    canChangeDirection = false;
+                }
                 break;
             case 'down':
-                if (direction.y !== -1) nextDirection = { x: 0, y: 1 };
+                if (direction.y !== -1) {
+                    nextDirection = { x: 0, y: 1 };
+                    canChangeDirection = false;
+                }
                 break;
             case 'left':
-                if (direction.x !== 1) nextDirection = { x: -1, y: 0 };
+                if (direction.x !== 1) {
+                    nextDirection = { x: -1, y: 0 };
+                    canChangeDirection = false;
+                }
                 break;
             case 'right':
-                if (direction.x !== -1) nextDirection = { x: 1, y: 0 };
+                if (direction.x !== -1) {
+                    nextDirection = { x: 1, y: 0 };
+                    canChangeDirection = false;
+                }
                 break;
         }
-        
+
         HapticFeedback.impactOccurred('light');
     });
-    
+
     btn.addEventListener('click', (e) => {
         e.preventDefault();
     });
